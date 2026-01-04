@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>마이티 점수 계산기</title>
+
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #000;
+  color: #fff;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 28px;
+}
+
+.box {
+  max-width: 420px;
+  margin: auto;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 18px;
+  margin-top: 14px;
+  font-size: 22px;
+  border-radius: 14px;
+  border: none;
+}
+
+button {
+  background: #4caf50;
+  font-weight: bold;
+}
+
+.result {
+  margin-top: 24px;
+  font-size: 36px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.run { color: #4caf50; }
+.backrun { color: #ff5252; }
+.normal { color: #fff; }
+
+.detail {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<h1>마이티 점수 계산기</h1>
+
+<div class="box">
+  <input
+    id="pledge"
+    placeholder="공약 숫자"
+    inputmode="numeric"
+    pattern="[0-9]*"
+  />
+
+  <input
+    id="actual"
+    placeholder="실제 점수"
+    inputmode="numeric"
+    pattern="[0-9]*"
+  />
+
+  <select id="nogiru">
+    <option value="normal">일반</option>
+    <option value="nogiru">노기루</option>
+  </select>
+
+  <button onclick="calculate()">계산하기</button>
+
+  <div class="result normal" id="result"> </div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<script>
+function calculate() {
+  const pledge = Number(document.getElementById("pledge").value);
+  const actual = Number(document.getElementById("actual").value);
+  const nogiru = document.getElementById("nogiru").value;
+
+  if (isNaN(pledge) || isNaN(actual)) {
+    alert("숫자를 입력하세요");
+    return;
+  }
+
+  let score = 0;
+  let detail = [];
+  let statusClass = "normal";
+
+  // 성공 / 실패
+  if (actual >= pledge) {
+    score = actual - 10;
+    detail.push(`성공 ${actual}-10`);
+
+    if (pledge >= 16) {
+      const bonus = pledge - 15;
+      score += bonus;
+      detail.push(`보너스 +${bonus}`);
+    }
+  } else {
+    score = -(pledge - actual);
+    detail.push(`실패 -${pledge - actual}`);
+  }
+
+  // 런
+  if (actual === 20) {
+    score *= 2;
+    statusClass = "run";
+    detail.push("런 x2");
+  }
+
+  // 백런
+  if (actual <= 9) {
+    score /= 2;
+    statusClass = "backrun";
+    detail.push("백런 /2");
+  }
+
+  // 노기루
+  if (nogiru === "nogiru") {
+    score *= 1.5;
+    detail.push("노기루 x1.5");
+  }
+
+  // 정수 처리
+  score = Math.trunc(score);
+
+  const resultEl = document.getElementById("result");
+  resultEl.className = `result ${statusClass}`;
+  resultEl.innerText = score;
+
+  document.getElementById("detail").innerText = detail.join(" · ");
+}
+</script>
+
+</body>
+</html>
